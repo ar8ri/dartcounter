@@ -2,6 +2,8 @@
 // IndexedDB-Speicher + JSON-Backup
 // Stores: players, games (fertige X01/ATC-Matches), trainings, kv (Einstellungen, laufendes Spiel)
 // =====================================================================
+import { SANITIZERS, sSettings } from './sanitize.js';
+
 const DB_NAME = 'dartcaller';
 const DB_VERSION = 2;
 const STORES = ['players', 'games', 'trainings', 'kv', 'audio'];
@@ -59,14 +61,23 @@ export const db = {
   /** mode: 'merge' (Standard) oder 'replace' */
   async importAll(data, mode = 'merge') {
     if (!data || data.app !== 'dartcaller') throw new Error('Keine gültige Dartcaller-Sicherung');
+    // Erst alles prüfen, dann schreiben (fremde Datei = nicht vertrauenswürdig)
+    const clean = {};
+    for (const s of ['players', 'games', 'trainings']) {
+      clean[s] = Array.isArray(data[s]) ? data[s].slice(0, 100000).map(SANITIZERS[s]).filter(Boolean) : null;
+    }
     const counts = {};
     for (const s of ['players', 'games', 'trainings']) {
-      if (!Array.isArray(data[s])) continue;
+      if (!clean[s]) continue;
       if (mode === 'replace') await this.clear(s);
-      await tx(s, 'readwrite', (st) => { for (const item of data[s]) if (item && item.id) st.put(item); });
-      counts[s] = data[s].length;
+      await tx(s, 'readwrite', (st) => { for (const item of clean[s]) st.put(item); });
+      counts[s] = clean[s].length;
+      counts[s + 'Skipped'] = data[s].length - clean[s].length;
     }
-    if (data.settings) await this.setKV('settings', data.settings);
+    if (data.settings) {
+      const cur = (await this.getKV('settings', null)) || {};
+      await this.setKV('settings', { ...cur, ...sSettings(data.settings) });
+    }
     return counts;
   },
 

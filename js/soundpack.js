@@ -146,9 +146,12 @@ export class SoundPack {
   async importPack(json) {
     if (!json || json.app !== 'dartcaller-soundpack') throw new Error('Kein Dartcaller-Sound-Pack');
     let n = 0;
+    const valid = new Set(allPhrases().map((p) => p.key));
     for (const [key, c] of Object.entries(json.clips || {})) {
-      await this.save(key, base64ToBlob(c.data, c.type));
-      n++;
+      // nur bekannte Ansagen, nur Audio, max. 2 MB pro Clip
+      if (!valid.has(key) || !c || typeof c.data !== 'string' || c.data.length > 2.8e6) continue;
+      const type = typeof c.type === 'string' && /^audio\/[a-z0-9.+-]+(;.*)?$/i.test(c.type) ? c.type : 'audio/mp4';
+      try { await this.save(key, base64ToBlob(c.data, type)); n++; } catch { /* kaputter Clip */ }
     }
     return n;
   }
@@ -158,7 +161,7 @@ export class SoundPack {
     const ok = [], skipped = [];
     for (const f of files) {
       const key = keyFromFilename(f.name);
-      if (!key) { skipped.push(f.name); continue; }
+      if (!key || f.size > 5e6) { skipped.push(f.name); continue; }
       await this.save(key, f);
       ok.push(key);
     }

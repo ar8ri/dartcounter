@@ -80,7 +80,7 @@ Formate: mp3, m4a/aac, wav. Spielernamen werden immer per Sprachausgabe gesproch
 
 ```bash
 cd dartcaller
-npm test                 # 142 Unit-Tests (Parser, Checkout, X01, Trainings, Spracherkennung, Caller)
+npm test                 # 148 Unit-Tests (Parser, Checkout, X01, Trainings, Spracherkennung, Caller, Import-Prüfung)
 python3 -m http.server 8080
 ```
 
@@ -116,6 +116,14 @@ Auf dem iPad funktioniert das Mikrofon nur über HTTPS, also über GitHub Pages.
     Installierte Home-Bildschirm-Apps sind davon ausgenommen. Trotzdem regelmäßig **Einstellungen → Export** nutzen.
 12. **Orangener Punkt.** Solange zugehört wird, zeigt iOS oben den orangenen Mikrofon-Punkt. Das ist so gewollt.
 
+## Datenschutz & Sicherheit
+
+- **Keine Server, kein Tracking, keine externen Dienste.** Die App lädt nichts von fremden Domains (auch die Schriften liegen im Repo). Spielstände, Statistiken und Caller-Aufnahmen liegen nur im Speicher des jeweiligen Geräts.
+- **Spracherkennung:** Das Mikrofon-Audio verarbeitet iOS bzw. Apples Diktierdienst – es geht weder an GitHub noch an diese App-Seite.
+- **Content-Security-Policy:** Der Browser darf nur Skripte aus dem eigenen Repo ausführen; eingeschleuster Code würde blockiert.
+- **Import-Prüfung:** Backup- und Sound-Pack-Dateien werden beim Import streng geprüft (Typen, Wertebereiche, bekannte Felder). Ungültige Einträge werden verworfen.
+- **Öffentliches Repo:** Sichtbar ist nur der Quellcode, nie deine Daten.
+
 ## Aufbau
 
 ```
@@ -130,6 +138,7 @@ js/x01.js           X01-Engine (event-basiert, Undo-sicher)
 js/modes/trainings.js  Around the Clock + 8 Trainings
 js/stats.js         Langzeit-Statistik
 js/db.js            IndexedDB + JSON-Export/Import
+js/sanitize.js      strenge Prüfung importierter Dateien
 js/ui/board.js      SVG-Dartscheibe (Eingabe + Heatmap)
 js/ui/charts.js     Linien- und Balken-Charts
 js/app.js           Oberfläche und Spielablauf

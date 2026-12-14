@@ -16,6 +16,7 @@ import { lineChart, bindCharts, barList, sparkline, SERIES } from './ui/charts.j
 // ---------- Hilfen ----------
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const safeColor = (c) => (/^#[0-9a-fA-F]{6}$/.test(c || '') ? c : '#ffd200');
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const fmt = (n, d = 1) => (Number.isFinite(n) ? n.toFixed(d).replace('.', ',') : '–');
 const pctf = (n) => (Number.isFinite(n) ? Math.round(n * 100) + ' %' : '–');
@@ -159,7 +160,7 @@ async function screenHome() {
 function playerPicker(selected, max) {
   return `<div class="players-pick" id="ppick">${app.players.map((p) => {
     const i = selected.indexOf(p.id);
-    return `<button class="pchip ${i >= 0 ? 'on' : ''}" data-pid="${p.id}">${i >= 0 && max > 1 ? `<span class="ord">${i + 1}</span>` : ''}<span class="dot" style="background:${p.color}"></span>${esc(p.name)}</button>`;
+    return `<button class="pchip ${i >= 0 ? 'on' : ''}" data-pid="${p.id}">${i >= 0 && max > 1 ? `<span class="ord">${i + 1}</span>` : ''}<span class="dot" style="background:${safeColor(p.color)}"></span>${esc(p.name)}</button>`;
   }).join('')}<button class="pchip" id="addp">＋ Neu</button></div>`;
 }
 function bindPicker(root, selected, max, rerender) {
@@ -756,7 +757,7 @@ function routeHTML(route, rem, finishable) {
 function playX01HTML(st) {
   const c = st.config;
   const p = st.players[st.current];
-  const pc = st.config.players[st.current].color || COLORS[st.current];
+  const pc = safeColor(st.config.players[st.current].color || COLORS[st.current]);
   const route = currentCheckout(st);
   const darts = st.visit ? st.visit.darts : [];
   const stats = x01PlayerStats(st, st.current);
@@ -779,7 +780,7 @@ function playX01HTML(st) {
       </div>
       <div class="side">
         <div class="scoreboard">${st.players.map((q, i) => `
-          <div class="sb-row ${i === st.current ? 'active' : ''}" style="--pc:${st.config.players[i].color || COLORS[i]}">
+          <div class="sb-row ${i === st.current ? 'active' : ''}" style="--pc:${safeColor(st.config.players[i].color || COLORS[i])}">
             <span class="bar"></span>
             <span class="n">${esc(q.name)}<small>Ø ${fmt(x01PlayerStats(st, i).avg)}</small></span>
             <span class="lg">${c.sets > 1 ? `S <b>${q.sets}</b> ` : ''}L <b>${q.legs}</b></span>
@@ -798,7 +799,7 @@ function playModeHTML(s) {
   const mode = MODES[s.modeId];
   const st = s.state;
   const v = st.view;
-  const pcol = (st.players[st.current] && st.players[st.current].color) || 'var(--accent)';
+  const pcol = safeColor(st.players[st.current] && st.players[st.current].color);
   const pads = v.pad === 'hits' ? [['hits', '#', 'Treffer'], ['board', '◎', 'Scheibe']] : [['num', '⌨', 'Ziffernblock'], ['board', '◎', 'Scheibe']];
   const big = mode.x01like
     ? `<div class="remaining ${v.route ? 'finish' : ''}" id="rem" data-v="${esc(v.big)}">${esc(v.big)}<span class="lbl">${esc(v.bigLabel)}</span></div>${dartsRow(v.partial || [])}${routeHTML(v.route, +v.big, isFinishable(+v.big))}`
@@ -812,7 +813,7 @@ function playModeHTML(s) {
         ${v.hint ? `<div class="hint">${esc(v.hint)}</div>` : ''}
       </div>
       <div class="side">
-        ${v.board ? `<div class="scoreboard">${v.board.map((b, i) => `<div class="sb-row ${b.active ? 'active' : ''}" style="--pc:${st.players[i].color || COLORS[i]}"><span class="bar"></span><span class="n">${esc(b.name)}</span><span class="lg">Darts ${st.players[i].darts}</span><span class="r">${b.value}</span></div>`).join('')}</div>` : ''}
+        ${v.board ? `<div class="scoreboard">${v.board.map((b, i) => `<div class="sb-row ${b.active ? 'active' : ''}" style="--pc:${safeColor(st.players[i].color || COLORS[i])}"><span class="bar"></span><span class="n">${esc(b.name)}</span><span class="lg">Darts ${st.players[i].darts}</span><span class="r">${b.value}</span></div>`).join('')}</div>` : ''}
         <div class="tscore"><b>${esc(v.score)}</b><span>${esc(v.scoreLabel)}</span></div>
         ${v.stats && v.stats.length ? `<div class="stats-mini">${v.stats.map((x) => `<div><b>${esc(x.v)}</b><span>${esc(x.l)}</span></div>`).join('')}</div>` : ''}
         <div class="history"><h4>Verlauf</h4>${st.log.slice(0, 14).map((l) => `<div class="hrow ${l.good ? 'good' : ''}"><span class="s">${esc(l.text)}</span></div>`).join('') || '<div class="hint">Noch keine Eingabe</div>'}</div>
@@ -1153,7 +1154,7 @@ function screenPlayers() {
   mount(`
     ${topbar('Spieler')}
     <div class="card"><div class="list">${app.players.map((p) => `
-      <div class="item"><span class="dot" style="background:${p.color};width:22px;height:22px"></span>
+      <div class="item"><span class="dot" style="background:${safeColor(p.color)};width:22px;height:22px"></span>
         <div class="grow"><b>${esc(p.name)}</b></div>
         <button class="iconbtn" data-color="${p.id}" aria-label="Farbe">🎨</button>
         <button class="iconbtn" data-ren="${p.id}" aria-label="Umbenennen">✎</button>
@@ -1301,7 +1302,8 @@ async function importData(e) {
     app.players = (await db.all('players')).sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
     const s = await db.getKV('settings', null);
     if (s) Object.assign(app.settings, s);
-    toast(`Importiert: ${c.players || 0} Spieler, ${c.games || 0} Matches, ${c.trainings || 0} Trainings`);
+    const skipped = (c.playersSkipped || 0) + (c.gamesSkipped || 0) + (c.trainingsSkipped || 0);
+    toast(`Importiert: ${c.players || 0} Spieler, ${c.games || 0} Matches, ${c.trainings || 0} Trainings${skipped ? ` (${skipped} ungültige Einträge verworfen)` : ''}`);
     screenSettings();
   } catch (err) {
     toast('Import fehlgeschlagen: ' + err.message);

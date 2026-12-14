@@ -1,9 +1,9 @@
 // Service Worker: App-Shell offline verfügbar machen (Cache-First, versioniert)
-const VERSION = 'dartcaller-v1.1.0';
+const VERSION = 'dartcaller-v1.1.1';
 const ASSETS = [
   './', 'index.html', 'manifest.webmanifest', 'css/app.css',
   'js/app.js', 'js/parser.js', 'js/speech.js', 'js/caller.js', 'js/db.js', 'js/x01.js', 'js/checkout.js', 'js/stats.js',
-  'js/soundpack.js', 'js/modes/trainings.js', 'js/ui/board.js', 'js/ui/charts.js',
+  'js/soundpack.js', 'js/sanitize.js', 'js/modes/trainings.js', 'js/ui/board.js', 'js/ui/charts.js',
   'fonts/barlow-400.woff2', 'fonts/barlow-600.woff2', 'fonts/barlowcond-500.woff2', 'fonts/barlowcond-700.woff2', 'fonts/barlowcond-800.woff2',
   'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-512-maskable.png',
 ];
